@@ -1,0 +1,134 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ post.title }}</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8f9fa;
+            padding: 20px;
+        }
+
+        .container {
+            width: 70%;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .tags span, .categories span {
+            background: #eee;
+            padding: 5px 10px;
+            margin-right: 5px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .comment-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f1f1f1;
+            border-radius: 8px;
+        }
+
+        .comment-item {
+            background: #fff;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 6px;
+        }
+
+        .like-btn {
+            padding: 8px 15px;
+            background: #0080ff;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .liked {
+            background: red !important;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Post Title -->
+    <h1>{{ post.title }}</h1>
+
+    <!-- View Count -->
+    <p>👁 Views: {{ post.view_count }}</p>
+
+    <!-- Categories -->
+    <div class="categories">
+        <strong>Category:</strong>
+        <span>{{ post.category.name }}</span>
+    </div>
+
+    <!-- Tags -->
+    <div class="tags">
+        <strong>Tags:</strong>
+        {% for tag in post.tag.all %}
+            <span>{{ tag.name }}</span>
+        {% endfor %}
+    </div>
+
+    <hr>
+
+    <!-- Post Content -->
+    <div>
+        {{ post.content|safe }}
+    </div>
+
+    <hr>
+
+    <!-- Like Button -->
+    {% comment %} <div>
+        {% if is_liked %}
+            <a href="{% url 'post_like' post.id %}" class="like-btn liked">❤️ Liked ({{ like_count }})</a>
+        {% else %}
+            <a href="{% url 'post_like' post.id %}" class="like-btn">👍 Like ({{ like_count }})</a>
+        {% endif %}
+    </div> {% endcomment %}
+
+    <hr>
+
+    <!-- Comments Section -->
+    <h3>Comments ({{ comments.count }})</h3>
+
+    <div class="comment-box">
+        {% for comment in comments %}
+            <div class="comment-item">
+                <p><strong>{{ comment.user.username }}</strong></p>
+                <p>{{ comment.content }}</p>
+                <small>{{ comment.created_time }}</small>
+            </div>
+        {% empty %}
+            <p>No comments yet. Be the first to comment!</p>
+        {% endfor %}
+    </div>
+
+    <hr>
+
+    <!-- Comment Form -->
+    <h3>Leave a Comment</h3>
+    <form action="" method="POST">
+        {% csrf_token %}
+        {{ comment_form }}
+
+        <button type="submit">Submit</button>
+    </form>
+
+</div>
+
+</body>
+</html>

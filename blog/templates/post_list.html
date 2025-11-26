@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Post List</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .filter-box, .post-item, .pagination { margin-bottom: 20px; }
+        .post-item { padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .pagination a, .pagination span {
+            margin: 0 5px; padding: 5px 10px; border: 1px solid #aaa; 
+            text-decoration: none; color: black;
+        }
+        .active-page { background: #000; color: #fff; }
+        select, input { padding: 6px; margin-right: 10px; }
+        button { padding: 6px 15px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <h2>Blog Posts</h2>
+
+    <!-- FILTER FORM -->
+    <form method="GET" class="filter-box">
+
+        <!-- Category Filter -->
+        <select name="categoryQ">
+            <option value="">Select Category</option>
+            {% for cat in categories %}
+                <option value="{{ cat.name }}" {% if category_query == cat.name %}selected{% endif %}>
+                    {{ cat.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <!-- Tag Filter -->
+        <select name="tagQ">
+            <option value="">Select Tag</option>
+            {% for t in tags %}
+                <option value="{{ t.name }}" {% if tag_query == t.name %}selected{% endif %}>
+                    {{ t.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <!-- Search -->
+        <input type="text" name="search" placeholder="Search..." value="{{ search_query }}">
+
+        <button type="submit">Filter</button>
+    </form>
+
+    <hr>
+
+    <!-- POST LIST -->
+    {% for post in page_obj %}
+        <div class="post-item">
+            <h3>{{ post.title }}</h3>
+            <p>{{ post.content|safe|truncatewords:30 }}</p>
+
+            <small>Created: {{ post.created_time }}</small>
+            <a href="{% url 'post_details' post.id %}">
+                <button>Details</button>
+            </a>  
+            <a href="{% url 'edit_post' post.id %}">
+                <button>Edit</button>
+            </a>
+        </div>
+    {% empty %}
+        <p>No posts found.</p>
+    {% endfor %}
+
+    <!-- PAGINATION -->
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page=1&categoryQ={{ category_query }}&tagQ={{ tag_query }}&search={{ search_query }}">First</a>
+            <a href="?page={{ page_obj.previous_page_number }}&categoryQ={{ category_query }}&tagQ={{ tag_query }}&search={{ search_query }}">Previous</a>
+        {% endif %}
+
+        <span class="active-page">{{ page_obj.number }}</span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&categoryQ={{ category_query }}&tagQ={{ tag_query }}&search={{ search_query }}">Next</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}&categoryQ={{ category_query }}&tagQ={{ tag_query }}&search={{ search_query }}">Last</a>
+        {% endif %}
+    </div>
+
+</body>
+</html>
